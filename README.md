@@ -201,10 +201,13 @@ selv fra en `https://`-side, siden nettlesere regner `localhost` som en
 
 ## Driftsatt backend (Fly.io, via GitHub Actions)
 
-Repoet inneholder `backend/Dockerfile`, `backend/fly.toml` og
-`.github/workflows/deploy-fly.yml` – backend deployes automatisk til Fly ved
-push til `main`/denne grenen (når noe under `backend/` endres), på samme måte
-som frontend deployes automatisk til GitHub Pages.
+Repoet inneholder `Dockerfile`, `fly.toml` og
+`.github/workflows/deploy-fly.yml` i repo-roten (Dockerfilen bygger
+`backend/`-koden, men selve filene må ligge i roten – Fly sin "Deploy fra
+GitHub"-funksjon leter kun etter dem der, ikke i undermapper). Backend
+deployes automatisk til Fly ved push til `main`/denne grenen (når noe under
+`backend/`, `Dockerfile` eller `fly.toml` endres), på samme måte som frontend
+deployes automatisk til GitHub Pages.
 
 **Engangsoppsett** (må gjøres én gang av noen med tilgang til både Fly og
 GitHub-repoet):
@@ -212,11 +215,11 @@ GitHub-repoet):
 1. Opprett en konto på [fly.io](https://fly.io) og installer `flyctl`
    ([fly.io/docs/flyctl/install](https://fly.io/docs/flyctl/install/)).
 2. `fly auth login`
-3. `cd backend && fly launch --copy-config --name <ditt-app-navn> --no-deploy`
+3. Fra repo-roten: `fly launch --copy-config --name <ditt-app-navn> --no-deploy`
    (appnavnet i `fly.toml`, `sti-prosjekt-tool-api`, er sannsynligvis opptatt
    globalt – gi den et eget navn, f.eks. `<brukernavn>-sti-prosjekt-api`, og
-   oppdater `app = "..."` i `backend/fly.toml` til samme navn). `--no-deploy`
-   lar GitHub Actions gjøre selve deployen.
+   oppdater `app = "..."` i `fly.toml` til samme navn). `--no-deploy` lar
+   GitHub Actions gjøre selve deployen.
 4. Lag en deploy-token: `fly tokens create deploy -x 999999h` (eller via
    Fly-dashbordet: App → Tokens).
 5. Legg token inn som GitHub-secret: repoet → **Settings → Secrets and

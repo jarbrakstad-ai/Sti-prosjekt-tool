@@ -1,0 +1,9 @@
+frontend
+frontend-grofting
+backend/tests
+backend/.venv
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.git
