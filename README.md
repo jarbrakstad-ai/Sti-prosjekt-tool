@@ -222,12 +222,18 @@ GitHub-repoet):
    GitHub Actions gjøre selve deployen.
 4. Lag en deploy-token: `fly tokens create deploy -x 999999h` (eller via
    Fly-dashbordet: App → Tokens).
-   - **Region**: `fly.toml` bruker `arn` (Stockholm), nærmest Norge. Får du
-     "invalid region"/"failed to get placements", sjekk at kontoen har et
-     betalingskort registrert (fly.io → Billing) - uten det får man ofte ikke
-     opprettet maskiner, og det vises som en regionfeil.
+   - **Region**: `fly.toml` bruker `fra` (Frankfurt). Fly slår i desember
+     2026 sammen regionene til seks (sjc, iad, lhr, fra, sin, nrt), og
+     Stockholm (`arn`), Amsterdam og Paris tar ikke imot nye apper lenger -
+     derav "invalid region"/"failed to get placements" med `arn`. Frankfurt er
+     nærmest Norge av de som blir igjen. Får du samme feil med `fra`, sjekk at
+     kontoen har et betalingskort registrert (fly.io → Billing) - en
+     organisasjon uten betalingsmåte får ikke opprettet maskiner, og det vises
+     også som en regionfeil.
 5. Legg token inn som GitHub-secret: repoet → **Settings → Secrets and
    variables → Actions → New repository secret**, navn `FLY_API_TOKEN`.
+   Uten denne secreten hopper workflowen over deployen (i stedet for å feile)
+   - nyttig hvis du heller deployer via Fly sin egen GitHub-kobling.
 6. Push til `backend/` (eller kjør workflowen manuelt under **Actions →
    Deploy backend to Fly.io → Run workflow**) – GitHub Actions bygger og
    deployer automatisk videre.
@@ -242,6 +248,13 @@ inaktivitet (ingen kostnad når den ikke brukes) og starter automatisk igjen
 ved neste kall – med samme type kaldstart-forsinkelse (noen sekunder) som man
 er vant til fra gratis-tiers på andre plattformer. Helsesjekken peker på
 `/api/health`.
+
+Maskinen har 1 GB minne: et stort rutesøk (380×380 celler, hjørne til
+hjørne) ble målt til ~580 MB på toppen, som ville blitt drept med 512 MB.
+**Kjent begrensning:** Fly sin proxy lukker et kall som ikke sender data på
+60 sekunder, og det samme rutesøket tok ~100 s i test - så de største
+rutesøkene kan få en 502-feil på Fly selv om de virker lokalt. Mindre
+områder (godt under maksgrensen) går fint.
 
 Første gang: workflowen krever at **GitHub Pages er skrudd på i repoet**
 (Settings → Pages → "Build and deployment" → Source: **GitHub Actions**).
