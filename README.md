@@ -199,23 +199,33 @@ Kjører backend lokalt på `http://localhost:8000`, fungerer det fint å peke di
 selv fra en `https://`-side, siden nettlesere regner `localhost` som en
 "trygg" opprinnelse.
 
-## Driftsatt backend (Fly.io)
+## Driftsatt backend (Fly.io, via GitHub Actions)
 
-Repoet inneholder `backend/Dockerfile` og `backend/fly.toml` som lar Fly
-bygge og kjøre backend-tjenesten:
+Repoet inneholder `backend/Dockerfile`, `backend/fly.toml` og
+`.github/workflows/deploy-fly.yml` – backend deployes automatisk til Fly ved
+push til `main`/denne grenen (når noe under `backend/` endres), på samme måte
+som frontend deployes automatisk til GitHub Pages.
+
+**Engangsoppsett** (må gjøres én gang av noen med tilgang til både Fly og
+GitHub-repoet):
 
 1. Opprett en konto på [fly.io](https://fly.io) og installer `flyctl`
    ([fly.io/docs/flyctl/install](https://fly.io/docs/flyctl/install/)).
 2. `fly auth login`
-3. `cd backend`
-4. `fly launch --copy-config --name <ditt-app-navn> --now` (appnavnet i
-   `fly.toml`, `sti-prosjekt-tool-api`, er sannsynligvis opptatt globalt – gi
-   den et eget navn, f.eks. `<brukernavn>-sti-prosjekt-api`). Dette oppretter
-   Fly-appen basert på `fly.toml`/`Dockerfile` og deployer med én gang.
-   (Senere endringer: `fly deploy` fra `backend/`.)
-5. Kopier URL-en Fly gir deg (noe sånt som
-   `https://<app-navn>.fly.dev`).
-6. Lim inn URL-en i **"API-adresse"**-feltet på
+3. `cd backend && fly launch --copy-config --name <ditt-app-navn> --no-deploy`
+   (appnavnet i `fly.toml`, `sti-prosjekt-tool-api`, er sannsynligvis opptatt
+   globalt – gi den et eget navn, f.eks. `<brukernavn>-sti-prosjekt-api`, og
+   oppdater `app = "..."` i `backend/fly.toml` til samme navn). `--no-deploy`
+   lar GitHub Actions gjøre selve deployen.
+4. Lag en deploy-token: `fly tokens create deploy -x 999999h` (eller via
+   Fly-dashbordet: App → Tokens).
+5. Legg token inn som GitHub-secret: repoet → **Settings → Secrets and
+   variables → Actions → New repository secret**, navn `FLY_API_TOKEN`.
+6. Push til `backend/` (eller kjør workflowen manuelt under **Actions →
+   Deploy backend to Fly.io → Run workflow**) – GitHub Actions bygger og
+   deployer automatisk videre.
+7. Kopier URL-en Fly gir deg (noe sånt som `https://<app-navn>.fly.dev`) og
+   lim den inn i **"API-adresse"**-feltet på
    https://jarbrakstad-ai.github.io/Sti-prosjekt-tool/ – da fungerer siden
    helt uten noe lokalt.
 
