@@ -1,5 +1,12 @@
 FROM python:3.11-slim
 
+ENV PYTHONUNBUFFERED=1
+
+# rasterio sin medfølgende GDAL lenker mot systemets libexpat.so.1
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY backend/requirements.txt .

@@ -216,9 +216,9 @@ GitHub-repoet):
    ([fly.io/docs/flyctl/install](https://fly.io/docs/flyctl/install/)).
 2. `fly auth login`
 3. Fra repo-roten: `fly launch --copy-config --name <ditt-app-navn> --no-deploy`
-   (appnavnet i `fly.toml`, `sti-prosjekt-tool-api`, er sannsynligvis opptatt
-   globalt – gi den et eget navn, f.eks. `<brukernavn>-sti-prosjekt-api`, og
-   oppdater `app = "..."` i `fly.toml` til samme navn). `--no-deploy` lar
+   (`fly.toml` bruker appnavnet `sti-prosjekt-tool`, som er opprettet på
+   prosjekteierens Fly-konto - setter du opp på en annen konto, gi den et
+   eget navn og oppdater `app = "..."` i `fly.toml`). `--no-deploy` lar
    GitHub Actions gjøre selve deployen.
 4. Lag en deploy-token: `fly tokens create deploy -x 999999h` (eller via
    Fly-dashbordet: App → Tokens).

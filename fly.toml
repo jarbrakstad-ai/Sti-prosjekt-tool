@@ -1,4 +1,4 @@
-app = "sti-prosjekt-tool-api"
+app = "sti-prosjekt-tool"
 primary_region = "fra"
 
 [build]
@@ -12,7 +12,7 @@ primary_region = "fra"
   processes = ["app"]
 
 [[http_service.checks]]
-  grace_period = "10s"
+  grace_period = "30s"
   interval = "30s"
   method = "GET"
   timeout = "5s"
