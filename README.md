@@ -222,6 +222,11 @@ GitHub-repoet):
    GitHub Actions gjøre selve deployen.
 4. Lag en deploy-token: `fly tokens create deploy -x 999999h` (eller via
    Fly-dashbordet: App → Tokens).
+   - **Region**: `fly.toml` bruker `iad` (Virginia, USA) som standard - Fly sin
+     eneste region som er garantert tilgjengelig uten registrert betalingskort.
+     Vil du ha appen nærmere Norge (f.eks. `fra`/Frankfurt eller `arn`/
+     Stockholm), må du først legge inn et betalingskort på kontoen
+     (fly.io → Billing), og deretter endre `primary_region` i `fly.toml`.
 5. Legg token inn som GitHub-secret: repoet → **Settings → Secrets and
    variables → Actions → New repository secret**, navn `FLY_API_TOKEN`.
 6. Push til `backend/` (eller kjør workflowen manuelt under **Actions →

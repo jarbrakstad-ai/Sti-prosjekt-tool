@@ -1,5 +1,5 @@
 app = "sti-prosjekt-tool-api"
-primary_region = "arn"
+primary_region = "iad"
 
 [build]
 
