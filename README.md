@@ -193,37 +193,38 @@ hopp-indekser) allerede følger med i analyse-responsen.
 Pages via `.github/workflows/deploy-pages.yml` ved push til `main` (og denne
 grenen). **Merk:** GitHub Pages kan kun være vert for frontenden – backend-
 API-et (FastAPI) må kjøre et annet sted (lokalt hos deg, eller på en tjeneste
-som Render/Fly.io/en egen server), siden Pages bare serverer statiske filer.
+som Fly.io/en egen server), siden Pages bare serverer statiske filer.
 Skriv adressen til din kjørende backend inn i "API-adresse"-feltet på siden.
 Kjører backend lokalt på `http://localhost:8000`, fungerer det fint å peke dit
 selv fra en `https://`-side, siden nettlesere regner `localhost` som en
 "trygg" opprinnelse.
 
-## Driftsatt backend (Render.com, gratis)
+## Driftsatt backend (Fly.io)
 
-Repoet inneholder en `render.yaml` ("Blueprint") som lar Render sette opp
-backend-tjenesten automatisk:
+Repoet inneholder `backend/Dockerfile` og `backend/fly.toml` som lar Fly
+bygge og kjøre backend-tjenesten:
 
-1. Opprett en konto på [render.com](https://render.com) (gratis, ingen
-   kredittkort normalt nødvendig for gratis-tier – sjekk gjeldende vilkår).
-2. Dashboard → **New** → **Blueprint**.
-3. Koble til GitHub og velg dette repoet
-   (`jarbrakstad-ai/Sti-prosjekt-tool`), grenen
-   `claude/stisykling-trail-analysis-tool-gik9ya` (eller `main` når/hvis
-   endringene er merget dit).
-4. Render leser `render.yaml` og foreslår én tjeneste
-   (`sti-prosjekt-tool-api`, gratis-plan) – trykk **Apply**/**Create**.
-5. Vent til build/deploy er ferdig (kan ta noen minutter første gang), og
-   kopier URL-en Render gir deg (noe sånt som
-   `https://sti-prosjekt-tool-api.onrender.com`).
+1. Opprett en konto på [fly.io](https://fly.io) og installer `flyctl`
+   ([fly.io/docs/flyctl/install](https://fly.io/docs/flyctl/install/)).
+2. `fly auth login`
+3. `cd backend`
+4. `fly launch --copy-config --name <ditt-app-navn> --now` (appnavnet i
+   `fly.toml`, `sti-prosjekt-tool-api`, er sannsynligvis opptatt globalt – gi
+   den et eget navn, f.eks. `<brukernavn>-sti-prosjekt-api`). Dette oppretter
+   Fly-appen basert på `fly.toml`/`Dockerfile` og deployer med én gang.
+   (Senere endringer: `fly deploy` fra `backend/`.)
+5. Kopier URL-en Fly gir deg (noe sånt som
+   `https://<app-navn>.fly.dev`).
 6. Lim inn URL-en i **"API-adresse"**-feltet på
    https://jarbrakstad-ai.github.io/Sti-prosjekt-tool/ – da fungerer siden
    helt uten noe lokalt.
 
-**Verdt å vite om gratis-tieren på Render:** tjenesten "sovner" etter ca.
-15 minutter uten trafikk, og det første kallet etterpå kan ta 30–60
-sekunder mens den våkner igjen (påfølgende kall er raske). Dette er en
-begrensning i gratis-tieren, ikke en feil i appen.
+`fly.toml` er satt opp med `min_machines_running = 0` og
+`auto_stop_machines`/`auto_start_machines`, slik at maskinen stopper helt ved
+inaktivitet (ingen kostnad når den ikke brukes) og starter automatisk igjen
+ved neste kall – med samme type kaldstart-forsinkelse (noen sekunder) som man
+er vant til fra gratis-tiers på andre plattformer. Helsesjekken peker på
+`/api/health`.
 
 Første gang: workflowen krever at **GitHub Pages er skrudd på i repoet**
 (Settings → Pages → "Build and deployment" → Source: **GitHub Actions**).
@@ -504,10 +505,10 @@ pytest
   et hjørne-til-hjørne-søk over 380×380 celler). Sett `max_grid_nodes` lavere
   i `backend/app/routing.py` (`RouteOptions`) hvis du heller vil prioritere
   responstid over å kunne foreslå trasé over et større område. Vær også obs
-  på at enkelte gratis hosting-plattformer (bl.a. Render sin gratis-plan) kan
-  ha en egen forespørsel-timeout (typisk i størrelsesorden 30–100 sekunder)
-  som kan kutte et søk nær maksgrensen før det er ferdig – test gjerne mot et
-  realistisk stort område etter deploy.
+  på at enkelte hosting-plattformer kan ha en egen forespørsel-timeout
+  (typisk i størrelsesorden 30–100 sekunder) som kan kutte et søk nær
+  maksgrensen før det er ferdig – test gjerne mot et realistisk stort område
+  etter deploy.
 - DEM må være i et projisert CRS i meter (f.eks. UTM). Geografisk DEM
   (grader) støttes ikke ennå.
 - Ingen automatisk henting fra hoydedata.no/OSM ennå — bruker laster opp
